@@ -1,19 +1,31 @@
 import requests
 
-class CEPService:
-    def buscar_por_cep(self, cep: str) -> dict:
-        cep = cep.replace("-", "").strip()
-        url = f"https://viacep.com.br/ws/{cep}/json/"
 
+class CEPService:
+    """Consulta endereços na API pública do ViaCEP, com cache por CEP."""
+
+    URL = "https://viacep.com.br/ws/{cep}/json/"
+
+    def __init__(self, timeout: float = 5):
+        self.timeout = timeout
+        self._cache: dict[str, dict] = {}
+
+    def buscar_por_cep(self, cep: str) -> dict:
+        cep = ''.join(filter(str.isdigit, cep or ""))
+        if len(cep) != 8:
+            return {}
+        if cep in self._cache:
+            return self._cache[cep]
+
+        dados = {}
         try:
-            response = requests.get(url, timeout=5)
+            response = requests.get(self.URL.format(cep=cep), timeout=self.timeout)
             if response.status_code == 200:
-                dados = response.json()
-                if "erro" in dados:
-                    return {}
-                return dados
-        except requests.RequestException:
+                resposta = response.json()
+                if "erro" not in resposta:
+                    dados = resposta
+        except (requests.RequestException, ValueError):
             pass
 
-        return {}
-
+        self._cache[cep] = dados
+        return dados
