@@ -2,7 +2,7 @@ import pytest
 
 from src.models.pessoa import Pessoa
 from src.processamento import processar_clientes
-from src.relatorio import gerar_relatorio, montar_dataframe
+from src.relatorio import gerar_relatorio, montar_dataframe, montar_ocorrencias
 from src.services.cpf_service import validar_cpf
 
 
@@ -124,3 +124,24 @@ def test_processamento_completo_e_relatorio():
     texto = gerar_relatorio(df)
     assert "Total de registros: 2" in texto
     assert "PE" in texto
+
+
+def test_ocorrencias_uma_linha_por_problema_com_campo_e_tipo():
+    import pandas as pd
+
+    df = montar_dataframe([
+        {"observacoes": "CPF inválido; DDD inferido pelo CEP"},
+        {"observacoes": ""},
+        {"observacoes": "E-mail inválido; Celular sem DDD; CEP inválido"},
+    ])
+    assert df["id_cliente"].tolist() == [1, 2, 3]
+    assert df["registro_valido"].tolist() == [False, True, False]
+
+    oc = montar_ocorrencias(df)
+    assert len(oc) == 5
+    assert set(oc.columns) == {"id_cliente", "ocorrencia", "campo", "tipo"}
+    linha = oc[oc["ocorrencia"] == "DDD inferido pelo CEP"].iloc[0]
+    assert (linha["id_cliente"], linha["campo"], linha["tipo"]) == (1, "Celular", "correção")
+    assert oc.loc[oc["ocorrencia"] == "CEP inválido", "campo"].item() == "CEP"
+    assert (oc["tipo"] == "problema").sum() == 4
+    assert isinstance(oc, pd.DataFrame)

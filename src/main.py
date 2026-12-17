@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from src.processamento import processar_clientes
-from src.relatorio import gerar_relatorio, montar_dataframe
+from src.relatorio import gerar_relatorio, montar_dataframe, montar_ocorrencias
 from src.repo.csv_repo import ler_clientes
 from src.repo.json_repo import salvar_json
 from src.services.cep_service import CEPService
@@ -42,6 +42,8 @@ def main() -> None:
     df = montar_dataframe(registros)
     # CSV com ; e BOM para abrir direto no Excel e no Power BI
     df.to_csv(pasta / "clientes_tratados.csv", sep=";", index=False, encoding="utf-8-sig")
+    # uma linha por ocorrência, usada no dashboard do Power BI (powerbi/)
+    montar_ocorrencias(df).to_csv(pasta / "ocorrencias.csv", sep=";", index=False, encoding="utf-8-sig")
 
     relatorio = gerar_relatorio(df, com_endereco=not args.offline)
     (pasta / "relatorio.txt").write_text(relatorio + "\n", encoding="utf-8")

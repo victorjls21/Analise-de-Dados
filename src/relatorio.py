@@ -10,14 +10,41 @@ CAMPOS_VALIDADOS = {
 }
 
 
+CORRECOES = {"DDD inferido pelo CEP": "Celular"}
+
+
 def montar_dataframe(registros: list[dict]) -> pd.DataFrame:
     df = pd.DataFrame(registros)
+    df.insert(0, "id_cliente", range(1, len(df) + 1))
     obs = df["observacoes"].fillna("").str.split("; ")
     df["qtd_problemas"] = obs.apply(
-        lambda itens: sum(1 for i in itens if i and i != "DDD inferido pelo CEP")
+        lambda itens: sum(1 for i in itens if i and i not in CORRECOES)
     )
     df["registro_valido"] = df["qtd_problemas"] == 0
     return df
+
+
+def campo_da_ocorrencia(ocorrencia: str) -> str:
+    if ocorrencia in CORRECOES:
+        return CORRECOES[ocorrencia]
+    for campo, problemas in CAMPOS_VALIDADOS.items():
+        if ocorrencia in problemas:
+            return campo
+    return "Outro"
+
+
+def montar_ocorrencias(df: pd.DataFrame) -> pd.DataFrame:
+    """Uma linha por ocorrência (problema ou correção) de cada cliente, para o Power BI."""
+    oc = (
+        df[["id_cliente", "observacoes"]]
+        .assign(ocorrencia=df["observacoes"].fillna("").str.split("; "))
+        .explode("ocorrencia")
+        .loc[lambda d: d["ocorrencia"] != "", ["id_cliente", "ocorrencia"]]
+        .reset_index(drop=True)
+    )
+    oc["campo"] = oc["ocorrencia"].map(campo_da_ocorrencia)
+    oc["tipo"] = oc["ocorrencia"].map(lambda o: "correção" if o in CORRECOES else "problema")
+    return oc
 
 
 def gerar_relatorio(df: pd.DataFrame, com_endereco: bool = True) -> str:
