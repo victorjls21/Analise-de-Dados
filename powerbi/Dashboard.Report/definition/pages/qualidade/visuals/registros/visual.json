@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "registros",
+  "position": {
+    "x": 20,
+    "y": 450,
+    "z": 8000,
+    "height": 260,
+    "width": 1240,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "nome_completo"
+                }
+              },
+              "queryRef": "Clientes.nome_completo",
+              "nativeQueryRef": "Nome",
+              "displayName": "Nome"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "cpf"
+                }
+              },
+              "queryRef": "Clientes.cpf",
+              "nativeQueryRef": "CPF",
+              "displayName": "CPF"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "email"
+                }
+              },
+              "queryRef": "Clientes.email",
+              "nativeQueryRef": "E-mail",
+              "displayName": "E-mail"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "celular"
+                }
+              },
+              "queryRef": "Clientes.celular",
+              "nativeQueryRef": "Celular",
+              "displayName": "Celular"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "cep"
+                }
+              },
+              "queryRef": "Clientes.cep",
+              "nativeQueryRef": "CEP",
+              "displayName": "CEP"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "estado"
+                }
+              },
+              "queryRef": "Clientes.estado",
+              "nativeQueryRef": "UF",
+              "displayName": "UF"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "situacao"
+                }
+              },
+              "queryRef": "Clientes.situacao",
+              "nativeQueryRef": "Situação",
+              "displayName": "Situação"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Clientes"
+                    }
+                  },
+                  "Property": "observacoes"
+                }
+              },
+              "queryRef": "Clientes.observacoes",
+              "nativeQueryRef": "Observações",
+              "displayName": "Observações"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Registros'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

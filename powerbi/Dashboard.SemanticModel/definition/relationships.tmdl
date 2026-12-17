@@ -1,0 +1,8 @@
+relationship 7057b81a-02c7-5f36-af97-675bf9c31ca4
+	fromColumn: Ocorrencias.id_cliente
+	toColumn: Clientes.id_cliente
+
+relationship 97068c2d-8945-51f4-bddf-6bbd54fedba8
+	fromColumn: Ocorrencias.campo
+	toColumn: Campos.campo
+

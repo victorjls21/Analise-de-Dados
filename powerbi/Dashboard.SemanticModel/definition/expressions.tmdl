@@ -1,0 +1,6 @@
+/// Pasta com os CSVs gerados pelo pipeline (python -m src.main). Ajuste para o seu computador.
+expression PastaSaida = "C:\Users\Victor\Documents\Analise-de-Dados\saida" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: ac9a3c40-0cbb-4d1c-b516-75f54be052a8
+
+	annotation PBI_ResultType = Text
+

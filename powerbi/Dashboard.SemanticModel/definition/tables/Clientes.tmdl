@@ -1,0 +1,161 @@
+table Clientes
+	lineageTag: e4429faf-fa34-4d60-8095-3199f64b67c8
+
+	/// Quantidade de clientes da lista.
+	measure 'Total Clientes' = COUNTROWS ( Clientes )
+		formatString: 0
+		lineageTag: ce8eca4a-c489-4125-9556-db0dea0ba605
+
+	/// Clientes sem nenhum problema (correções não contam como problema).
+	measure 'Registros Válidos' = CALCULATE ( COUNTROWS ( Clientes ), Clientes[registro_valido] = TRUE () )
+		formatString: 0
+		lineageTag: c72fa0fa-3a89-4737-8e67-bd6c9e7aed65
+
+	/// Parte dos clientes sem nenhum problema.
+	measure '% Sem Problemas' = DIVIDE ( [Registros Válidos], [Total Clientes] )
+		formatString: 0%
+		lineageTag: a7290787-84cd-4563-877a-4e568455b0ec
+
+	/// Quantidade de problemas encontrados (um cliente pode ter vários).
+	measure 'Total Problemas' = CALCULATE ( COUNTROWS ( Ocorrencias ), Ocorrencias[tipo] = "problema" )
+		formatString: 0
+		lineageTag: 7da89e88-12fb-4399-8789-cabb170d3c49
+
+	/// Celulares sem DDD que ganharam o DDD inferido pelo CEP.
+	measure 'Celulares Corrigidos' = CALCULATE ( COUNTROWS ( Ocorrencias ), Ocorrencias[tipo] = "correção" )
+		formatString: 0
+		lineageTag: 62132896-9a07-4845-949f-8ea227e984d0
+
+	/// Parte dos clientes com o campo válido (use com Campos[campo]).
+	measure '% Válidos por Campo' =
+			VAR total = [Total Clientes]
+			VAR comProblema =
+			    CALCULATE ( DISTINCTCOUNT ( Ocorrencias[id_cliente] ), Ocorrencias[tipo] = "problema" )
+			RETURN
+			    DIVIDE ( total - comProblema, total )
+		formatString: 0%
+		lineageTag: 50af6331-8752-468b-b7e0-f1a0491dd3e5
+
+	column id_cliente
+		dataType: int64
+		lineageTag: b536b518-ad5e-4706-8ab1-71a7cf4102e0
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+	column nome_completo
+		dataType: string
+		lineageTag: 27db7698-92b0-4f43-894c-b8ca60b44aa6
+		summarizeBy: none
+		sourceColumn: nome_completo
+
+	column primeiro_nome
+		dataType: string
+		lineageTag: 9210e174-b2cc-4ff6-a0b3-0303f0a0c04d
+		summarizeBy: none
+		sourceColumn: primeiro_nome
+
+	column segundo_nome
+		dataType: string
+		lineageTag: c86f4c9e-be84-4f6a-86e3-29be2b95f87c
+		summarizeBy: none
+		sourceColumn: segundo_nome
+
+	column genero
+		dataType: string
+		lineageTag: 04ea8842-38b7-4486-ab66-456e980a3f2d
+		summarizeBy: none
+		sourceColumn: genero
+
+	column email
+		dataType: string
+		lineageTag: 851bdfe9-ce03-4f90-a605-4f19328199c8
+		summarizeBy: none
+		sourceColumn: email
+
+	column celular
+		dataType: string
+		lineageTag: 66f79caf-82d3-452a-b3a6-9e8e597fbdba
+		summarizeBy: none
+		sourceColumn: celular
+
+	column interesse
+		dataType: string
+		lineageTag: 238401c1-429c-4cca-8b27-b058f93d1eac
+		summarizeBy: none
+		sourceColumn: interesse
+
+	column cpf
+		dataType: string
+		lineageTag: 72d95c4b-ff1d-4e4e-982d-bf0d3e1012b7
+		summarizeBy: none
+		sourceColumn: cpf
+
+	column cep
+		dataType: string
+		lineageTag: 947cfdf4-13f9-4d72-b53c-4e89c8bdd94c
+		summarizeBy: none
+		sourceColumn: cep
+
+	column logradouro
+		dataType: string
+		lineageTag: de12336e-b926-4d10-9526-70395a4ba29c
+		summarizeBy: none
+		sourceColumn: logradouro
+
+	column bairro
+		dataType: string
+		lineageTag: 150bdd15-521b-4282-a90f-98735b9ef876
+		summarizeBy: none
+		sourceColumn: bairro
+
+	column cidade
+		dataType: string
+		lineageTag: f3086990-a4e4-48ec-b138-ebc99ba48578
+		summarizeBy: none
+		sourceColumn: cidade
+
+	column estado
+		dataType: string
+		lineageTag: 92f69c4e-1e74-4288-93eb-640792b68dbd
+		summarizeBy: none
+		sourceColumn: estado
+
+	column observacoes
+		dataType: string
+		lineageTag: a4004726-ec31-45c8-85e7-f147633b3cf2
+		summarizeBy: none
+		sourceColumn: observacoes
+
+	column qtd_problemas
+		dataType: int64
+		lineageTag: 3469647e-9c4a-4935-a431-85b3b9f0907f
+		summarizeBy: none
+		sourceColumn: qtd_problemas
+
+	column registro_valido
+		dataType: boolean
+		lineageTag: 7db5b93c-9600-423f-8220-8d117323b846
+		summarizeBy: none
+		sourceColumn: registro_valido
+
+	column situacao
+		dataType: string
+		lineageTag: 9fbe849e-494c-40dc-87bf-7487df2b5d5a
+		summarizeBy: none
+		sourceColumn: situacao
+
+	partition Clientes = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaSaida & "\clientes_tratados.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    // cpf, cep e celular ficam como TEXTO: zeros a esquerda e mascara nao se perdem
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"id_cliente", Int64.Type}, {"qtd_problemas", Int64.Type}, {"nome_completo", type text}, {"primeiro_nome", type text}, {"segundo_nome", type text}, {"genero", type text}, {"email", type text}, {"celular", type text}, {"interesse", type text}, {"cpf", type text}, {"cep", type text}, {"logradouro", type text}, {"bairro", type text}, {"cidade", type text}, {"estado", type text}, {"observacoes", type text}}),
+				    Valido = Table.TransformColumns(Tipos, {{"registro_valido", each Text.Lower(_) = "true", type logical}}),
+				    Situacao = Table.AddColumn(Valido, "situacao", each if [registro_valido] then "Válido" else "Inválido", type text),
+				    // sem CEP valido nao ha endereco: o estado vazio ganha um nome no grafico
+				    Estado = Table.ReplaceValue(Situacao, each [estado], each if [estado] = null or [estado] = "" then "Sem CEP válido" else [estado], Replacer.ReplaceValue, {"estado"})
+				in
+				    Estado
+

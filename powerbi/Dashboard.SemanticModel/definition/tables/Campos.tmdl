@@ -1,0 +1,28 @@
+table Campos
+	lineageTag: a494c295-efbf-48c3-bc91-d9e2a4e51a2c
+
+	column campo
+		dataType: string
+		lineageTag: 2e08e152-0c04-44c4-89a1-fcea47fde438
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [campo]
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		isHidden
+		lineageTag: 09d3f74b-ddbd-45f2-8b52-03c1b0436759
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ordem]
+
+	partition Campos = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "campo", STRING,
+				    "ordem", INTEGER,
+				    { { "CPF", 1 }, { "E-mail", 2 }, { "Celular", 3 }, { "CEP", 4 } }
+				)
+

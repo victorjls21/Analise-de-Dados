@@ -1,0 +1,39 @@
+table Ocorrencias
+	lineageTag: f6cd3283-7586-49d8-900f-fb03013a2db7
+
+	column id_cliente
+		dataType: int64
+		isHidden
+		lineageTag: 68b4c571-3d4a-4ae0-b28b-f44d92fd7270
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+	column ocorrencia
+		dataType: string
+		lineageTag: 50faa59e-911e-40c7-95ef-af1a18d8ad71
+		summarizeBy: none
+		sourceColumn: ocorrencia
+
+	column campo
+		dataType: string
+		isHidden
+		lineageTag: 8cea6351-5cf7-4af6-af63-3f496fcb214a
+		summarizeBy: none
+		sourceColumn: campo
+
+	column tipo
+		dataType: string
+		lineageTag: 65164080-e547-41c5-8484-16ef1719f46d
+		summarizeBy: none
+		sourceColumn: tipo
+
+	partition Ocorrencias = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaSaida & "\ocorrencias.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"id_cliente", Int64.Type}, {"ocorrencia", type text}, {"campo", type text}, {"tipo", type text}})
+				in
+				    Tipos
+

@@ -1,0 +1,18 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PastaSaida","Clientes","Ocorrencias"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Clientes
+ref table Ocorrencias
+ref table Campos
+
+ref cultureInfo pt-BR
+

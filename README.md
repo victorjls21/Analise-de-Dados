@@ -48,6 +48,7 @@ python -m pytest
 |---|---|
 | `clientes.json` | Dados tratados em JSON estruturado (`{"users": [...]}`). |
 | `clientes_tratados.csv` | Mesmos dados separados por `;` com BOM UTF-8, abrem direto no **Excel** e no **Power BI**. Inclui as colunas `qtd_problemas` e `registro_valido` para montar indicadores. |
+| `ocorrencias.csv` | Uma linha por ocorrência de cada cliente (`id_cliente`, `ocorrencia`, `campo`, `tipo` = problema ou correção), usada no dashboard do Power BI. |
 | `relatorio.txt` | Relatório de qualidade dos dados (o mesmo impresso no terminal). |
 
 Exemplo de registro em `clientes.json`:
@@ -102,6 +103,35 @@ O relatório completo também traz a distribuição de clientes por estado, por 
 
 ---
 
+## 📊 Dashboard no Power BI (`powerbi/`)
+
+Projeto do Power BI em formato **PBIP** (arquivos de texto, versionados no git): modelo semântico em **TMDL** (`Dashboard.SemanticModel/definition/`) e relatório em **PBIR** (`Dashboard.Report/definition/`, um arquivo por página e por visual).
+
+![Dashboard de qualidade dos dados](docs/dashboard.png)
+
+**Como abrir**
+
+1. Rode o pipeline (`python -m src.main`) para gerar `saida/clientes_tratados.csv` e `saida/ocorrencias.csv`.
+2. Abra `powerbi/Dashboard.pbip` no **Power BI Desktop**.
+3. Em **Transformar dados → Editar parâmetros**, ajuste `PastaSaida` para o caminho da pasta `saida` no seu computador.
+4. Clique em **Atualizar**.
+
+**Modelo**
+
+| Tabela | Origem | Para quê |
+|---|---|---|
+| `Clientes` | `clientes_tratados.csv` | Um cliente por linha; CPF, CEP e celular como **texto** (não perdem zeros nem máscara); coluna `situacao` (Válido / Inválido) para a segmentação. |
+| `Ocorrencias` | `ocorrencias.csv` | Um problema ou correção por linha. |
+| `Campos` | tabela calculada (DAX) | CPF, E-mail, Celular e CEP, na ordem do relatório. |
+
+Relações: `Clientes[id_cliente]` 1 → * `Ocorrencias[id_cliente]` e `Campos[campo]` 1 → * `Ocorrencias[campo]`.
+
+Medidas DAX: `Total Clientes`, `Registros Válidos`, `% Sem Problemas`, `Total Problemas`, `Celulares Corrigidos` (DDD inferido pelo CEP) e `% Válidos por Campo`.
+
+Visuais: cartões (total de clientes, % sem problemas, celulares corrigidos), segmentação válido/inválido, % de válidos por campo, problemas por tipo, clientes por estado e a tabela de registros.
+
+---
+
 ## 📁 Estrutura
 
 ```
@@ -109,6 +139,7 @@ Analise-de-Dados/
 ├── lista_clientes.csv          # base de exemplo (dados fictícios, separada por TAB)
 ├── requirements.txt
 ├── pytest.ini
+├── powerbi/                    # dashboard do Power BI (projeto PBIP)
 ├── src/
 │   ├── main.py                 # ponto de entrada (linha de comando)
 │   ├── processamento.py        # orquestra a normalização de cada cliente
@@ -123,13 +154,13 @@ Analise-de-Dados/
 │       ├── csv_repo.py         # leitura do CSV
 │       └── json_repo.py        # escrita do JSON
 └── tests/
-    └── test_validacoes.py      # 19 testes de CPF, nome, e-mail, celular, processamento e relatório
+    └── test_validacoes.py      # 20 testes de CPF, nome, e-mail, celular, processamento, relatório e ocorrências
 ```
 
 ---
 
 ## 🛠️ Tecnologias
 
-Python 3.10+ · pandas · requests · pytest · APIs ViaCEP e IBGE
+Python 3.10+ · pandas · requests · pytest · APIs ViaCEP e IBGE · Power BI (PBIP, Power Query M e DAX)
 
 > Todos os dados de `lista_clientes.csv` são fictícios.
