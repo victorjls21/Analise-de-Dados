@@ -4,3 +4,6 @@ __pycache__/
 .env
 saida/
 .pytest_cache/
+# Power BI Desktop: configuracoes locais e cache dos dados do PBIP
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
