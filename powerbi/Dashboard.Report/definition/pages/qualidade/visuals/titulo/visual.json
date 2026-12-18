@@ -3,9 +3,9 @@
   "name": "titulo",
   "position": {
     "x": 20,
-    "y": 10,
+    "y": 2,
     "z": 0,
-    "height": 50,
+    "height": 64,
     "width": 1240,
     "tabOrder": 0
   },
@@ -20,15 +20,51 @@
               {
                 "textRuns": [
                   {
-                    "value": "Qualidade dos dados de clientes",
+                    "value": "Crivo",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "20pt"
+                      "fontSize": "20pt",
+                      "color": "#FFFFFF"
+                    }
+                  },
+                  {
+                    "value": "   Visão geral da qualidade dos dados de clientes",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#A8A4A5"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]
