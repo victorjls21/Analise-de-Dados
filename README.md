@@ -1,6 +1,8 @@
-# 📊 Sistema de Análise e Normalização de Dados de Clientes
+# 🔎 Crivo
 
-Projeto em Python que lê uma base de clientes em CSV, **trata, valida e enriquece** os dados com APIs públicas e gera um **relatório de qualidade dos dados**, além de arquivos prontos para JSON, Excel e Power BI.
+**Pipeline e dashboard de qualidade de dados.** Toda base passa pelo crivo antes de virar decisão.
+
+O Crivo é um projeto em Python que lê uma base de clientes em CSV, **trata, valida e enriquece** os dados com APIs públicas e gera um **relatório de qualidade dos dados**, além de arquivos prontos para JSON, Excel e Power BI.
 
 Feito com **Programação Orientada a Objetos**, arquitetura em camadas (modelos, serviços e repositórios), **pandas** para a análise e **pytest** para os testes.
 
